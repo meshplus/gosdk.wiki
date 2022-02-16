@@ -45,8 +45,6 @@ reConnectTime = 10000
 [webSocket]
     # webSocket connect port
     ports = ["10001", "10002", "10003", "10004"]
-[grpc]
-    ports = ["11001", "11002", "11003", "11004"]
 
 [polling]
     #重发次数
@@ -97,16 +95,6 @@ reConnectTime = 10000
 	# (keep-alive) connections to keep per-host. If zero,
 	# DefaultMaxIdleConnsPerHost is used.
 	maxIdleConnsPerHost = 10
-	# MaxRecvMsgSize, set max recv msg size for grpc /b
-	maxRecvMsgSize = 51200
-	# MaxSendMsgSize, set max sendMsg size for grpc /b
-	maxSendMsgSize = 51200
-	#DailTimeout dail time out
-	dailTimeout = 5
-	# MaxLifetime, set the connections max life time, if zero, use default value, /s
-	maxLifetime = 0
-	# MaxStreamLifeTime, set the stream max life time, if zero, no limit, /s
-	maxStreamLifeTime = 5
 
 [inspector]
     enable = true
@@ -126,8 +114,7 @@ reConnectTime = 10000
 | namespace |                       | 为初始化时传入的namespace                                            | “global”                                          |
 | jsonRPC   | nodes                 | 表示平台各节点的IP                                                   | ["localhost","localhost","localhost","localhost"] |
 |           | ports                 | 各节点rpc服务的端口                                                  | ["8081", "8082", "8083", "8084"]                  |
-| webSocket | ports                 | 为事件订阅服务的端口                                                   | ["10001", "10002", "10003", "10004"]              |
-| grpc      | ports                 | 各节点grpc服务端口                                                  | ["11001", "11002", "11003", "11004"]              |
+| webSocket | ports                 | 为事件订阅服务的端口                                                   | ["10001", "10002", "10003", "10004"]            
 | polling   | resendTime            | 重发次数                                                         | 10                                                |
 |           | firstPollingInterval  | 第一次轮询的间隔，单位 ms                                               | 100                                               |
 |           | firstPollingTimes     | 第一次轮询的次数                                                     | 10                                                |
@@ -142,12 +129,7 @@ reConnectTime = 10000
 | log       | log_level             | 日志等级， 分为"CRITICAL","ERROR","WARNING","NOTICE","INFO","DEBUG" | "INFO"                                            |
 |           | log_dir               | 存放日志文件的目录                                                    | "../logs"                                         |
 | transport | maxIdleConns          | 所有节点一共最大空闲活跃rpc连接数，如果为0，表示不设限制                               | 0                                                 |
-|           | maxIdleConnsPerHost   | 每个节点最大空闲活跃rpc连接数， 如果为0，表示使用系统默认配置                            | 10                                                |
-|           | maxRecvMsgSize        | grpc双向流从节点接受的信息最大size，此处配置必须小于等于节点配置的值，单位是比特                 | 51200                                             |
-|           | maxSendMsgSize        | 通过grpc双向流发送到节点的信息最大size，此处配置必须小于等于节点配置的值，单位是比特               | 51200                                             |
-|           | dailTimeout           | 建立grpc连接的超时时间，单位s                                            | 5                                                 |
-|           | maxLifetime           | 判定接收不到grpc心跳多久后表示连接已失效，单位s， 如果为0，表示使用默认值                     | 0                                                 |
-|           | maxStreamLifeTime     | grpc双向流的存活时间，此处配置必须小于等于节点配置的值，0表示默认（即依靠节点配置的时间），单位秒          | 5                                                 |
+|           | maxIdleConnsPerHost   | 每个节点最大空闲活跃rpc连接数， 如果为0，表示使用系统默认配置                            | 10                                                
 | tx        | version               | sdk所对应的平台版本号                                                 | 2.5                                               |
 
 
@@ -157,8 +139,6 @@ reConnectTime = 10000
 - [jspnRPC]模块：`nodes`表示平台各节点的IP；`ports`也就是平台发送消息的端口。
 
 - webSocket模块：`ports`为事件订阅连接的端口，他们分别对应着node中配置的IP。
-
-- grpc 模块: `ports` 为grpc连接的端口
 
 - polling模块：`resendTime`参数表示重发次数；`pollingInterval`表示轮训去获取交易的时间间隔（分为第一次和第二次），单位为毫秒；`pollingTimes`表示发送一次交易的轮训次数（分为第一次和第二次）。
 
@@ -171,16 +151,6 @@ reConnectTime = 10000
 - 【transport】模块：`maxRecvMsgSize`： 通过grpc双向流从节点接受的信息最大size，此处配置必须小于等于节点配置的值，单位是比特
 
 - txVersion 需要和平台版本对应
-
-- maxRecvMsgSize： 通过grpc双向流从节点接受的信息最大size，此处配置必须小于等于节点配置的值，单位是比特
-
-- maxSendMsgSize： 通过grpc双向流发送到节点的信息最大size，此处配置必须小于等于节点配置的值，单位是比特
-
-- dailTimeout： grpc连接创建超时时间
-
-- maxLifetime： 接收不到grpc心跳多久时间后认为连接断开，0表示默认时间30s
-
-- maxStreamLifeTime： grpc双向流的存活时间，此处配置必须小于等于节点配置的值，0表示默认（即依靠节点配置的时间），单位秒
 
 
 
@@ -1494,7 +1464,7 @@ BVM全称是 **built-in virtual machine** ，是用于处理内置合约的虚�
 
 - **不属于任何人**，及任何用户都不可以对该合约进行升级或冻结、解冻的相关操作。
 
-目前支持以下6种内置合约
+目前支持以下5种内置合约
 
 a) **提案相关，**ProposalContract 合约地址为：`0x0000000000000000000000000000000000ffff02`
 
@@ -1505,8 +1475,6 @@ c) **did相关**， 合约地址为`0x0000000000000000000000000000000000ffff06`
 d) **证书相关**， 合约地址为`0x0000000000000000000000000000000000ffff05`
 
 e) **账户相关**， 合约地址为`0x0000000000000000000000000000000000ffff04`
-
-f) **mpc合约相关**，合约地址为`0x0000000000000000000000000000000000ffff09`
 
 
 
@@ -2180,7 +2148,7 @@ payload := bvm.EncodeOperation(operation）
 
 
 
-### 4.2.4 账户的使用
+### 4.2.4 证书账户的使用
 
 **4.2.4.1 账户注册**
 
@@ -2363,92 +2331,7 @@ tx := rpc.NewTransaction(key.(account.Key).GetAddress().Hex()).Invoke(opt.Addres
 rpc.SignAndInvokeContract(tx, key)
 ```
 
-
-
-### 4.2.7 MPC的使用
-
-**4.2.7.1 获取mpc历史记录**
-
-```go
-func NewMPCHistoryOperation(ct string) BuiltinOperation
-```
-
-| 说明   | 获取链上MPC全部记录            |
-| ---- | ---------------------- |
-| 参数1  | mcp使用的曲线类型             |
-| 返回值  |                        |
-| 返回值1 | 内置合约操作BuiltinOperation |
-
-应用实例
-
-```go
-accountJson := `{"address":"0xfbca6a7e9e29728773b270d3f00153c75d04e1ad","version":"4.0","algo":"0x13","publicKey":"049c330d0aea3d9c73063db339b4a1a84d1c3197980d1fb9585347ceeb40a5d262166ee1e1cb0c29fd9b2ef0e4f7a7dfb1be6c5e759bf411c520a616863ee046a4","privateKey":"5f0a3ea6c1d3eb7733c3170f2271c10c1206bc49b6b2c7e550c9947cb8f098e3"}`
-key, _ := account.GenKeyFromAccountJson(accountJson, "")
-opt := bvm.NewMPCHistoryOperation(common.CurveNameSM9)
-payload := bvm.EncodeOperation(opt)
-// 发送交易
-tx := NewTransaction(key.GetAddress().Hex()).Invoke(opt.Address(), payload).VMType(BVM)
-res, serr := rpc.SignAndInvokeContract(tx, key)
-```
-
-**4.2.7.2 获取mpc某一记录具体信息**
-
-```go
-func NewMPCInfoOperation(tag, ct string) BuiltinOperation
-```
-
-| 说明   | 获取目前链上指定mpc记录的具体信息       |
-| ---- | ------------------------ |
-| 参数1  | 该记录指定tag，填空值""默认获取最新记录信息 |
-| 参数2  | mcp使用的曲线类型               |
-| 返回值  |                          |
-| 返回值1 | 内置合约操作BuiltinOperation   |
-
-应用实例
-
-```go
-accountJson := `{"address":"0xfbca6a7e9e29728773b270d3f00153c75d04e1ad","version":"4.0","algo":"0x13","publicKey":"049c330d0aea3d9c73063db339b4a1a84d1c3197980d1fb9585347ceeb40a5d262166ee1e1cb0c29fd9b2ef0e4f7a7dfb1be6c5e759bf411c520a616863ee046a4","privateKey":"5f0a3ea6c1d3eb7733c3170f2271c10c1206bc49b6b2c7e550c9947cb8f098e3"}`
-key, _ := account.GenKeyFromAccountJson(accountJson, "")
-opt := bvm.NewMPCInfoOperation("", common.CurveNameBN254)
-payload := bvm.EncodeOperation(opt)
-// 发送交易
-tx := NewTransaction(key.GetAddress().Hex()).Invoke(opt.Address(), payload).VMType(BVM)
-res, serr := rpc.SignAndInvokeContract(tx, key)
-```
-
-**4.2.7.3 新增mpc记录**
-
-```go
-func NewMPCBeaconOperation(ptau []byte) BuiltinOperation
-```
-
-| 说明   | 为链上增加新的MPC记录             |
-| ---- | ------------------------ |
-| 参数1  | 使用zkp工具生成的contribution内容 |
-| 返回值  |                          |
-| 返回值1 | 内置合约操作BuiltinOperation   |
-
-应用实例
-
-```go
-const srsCon1Base = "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"
-
-accountJson := `{"address":"0xfbca6a7e9e29728773b270d3f00153c75d04e1ad","version":"4.0","algo":"0x13","publicKey":"049c330d0aea3d9c73063db339b4a1a84d1c3197980d1fb9585347ceeb40a5d262166ee1e1cb0c29fd9b2ef0e4f7a7dfb1be6c5e759bf411c520a616863ee046a4","privateKey":"5f0a3ea6c1d3eb7733c3170f2271c10c1206bc49b6b2c7e550c9947cb8f098e3"}`
-key, _ := account.GenKeyFromAccountJson(accountJson, "")
-resb, err := base64.StdEncoding.DecodeString(srsCon1Base)
-opt := bvm.NewMPCBeaconOperation(resb)
-payload := bvm.EncodeOperation(opt)
-// 发送交易
-tx := NewTransaction(key.GetAddress().Hex()).Invoke(opt.Address(), payload).VMType(BVM)
-res, serr := rpc.SignAndInvokeContract(tx, key)
-```
-
-
-
-
-
 ## 4.3 HVM
-
 
 
 ### 4.3.1 abi解析
