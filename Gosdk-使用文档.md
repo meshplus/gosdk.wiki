@@ -2789,7 +2789,7 @@ row.GetString(49)
 
 
 # 第五章 RPC 接口
-
+[点击查看](https://github.com/meshplus/gosdk/wiki/rpc%E6%8E%A5%E5%8F%A3)
 
 # 第六章 GRPC 接口(暂无)
 
